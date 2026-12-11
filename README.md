@@ -7,8 +7,9 @@ Code, job scripts and raw results for the report.
 | `baseline/` | Our first, independent implementation of query tiling, used to reproduce the team's early numbers before the fork existed | A100 MIG slice (3g.20gb) |
 | `fork/` | `tabicl-fast`: TabICL with tiling, graph replay, two-tile overlap and shared attention maps, plus the benchmark harness | |
 | `benchmark/` | Job scripts and results of the pre-registered benchmark, tiers `quick`, `discovery`, `confirmation`, `approx` | whole A100 80GB and whole H200 |
+| `prototype_fallback/` | Calibrated exact-fallback cascade: a separate prototype on the released `tabicl` package, not part of the pre-registered benchmark | one CPU thread, no GPU |
 
-All numbers in the report come from `benchmark/`. The scripts assume a Slurm cluster; partition and GPU names are those of Harvard FASRC.
+All numbers in the report come from `benchmark/`, except those of the calibrated-fallback prototype paragraph, which come from `prototype_fallback/`. The scripts assume a Slurm cluster; partition and GPU names are those of Harvard FASRC.
 
 ## 1. Baseline reproduction (`baseline/`)
 
@@ -66,3 +67,14 @@ Per-job `.log` files are omitted to keep the repository small.
 `results/a100_mig_3g20gb_dryrun/` holds the same four tiers from the dry run on an A100 MIG slice (3g.20gb, `ALLOW_MIG=1`) that we used to test the pipeline before the whole-GPU runs. Its timings are not comparable with the whole-GPU ones and are not used in the report; the `approx` tier is incomplete there because one job ran out of host memory.
 
 Known issues: one GPU test (`test_stage_outputs_stay_on_cuda`) fails because it calls the pipeline outside the runtime context it needs; the product code path passes when wrapped correctly. `analyze.py` fails when several tiers share one directory, which is why `analyze.sh` analyses them in groups.
+
+## 3. Calibrated exact-fallback prototype (`prototype_fallback/`)
+
+A CPU prototype added on 11 December 2026, kept apart from the benchmark above: it uses the released `tabicl` package (2.2.1) and the frozen TabICLv2 checkpoint, not the fork, and was never run on a GPU. Query rows take a cheap pre-ICL path (half of the feature-triple tokens, repaired by a per-table ridge map fitted on support rows); rows whose top-two probability margin is below a threshold are re-run exactly, and the threshold is set per table by conformal risk control on held-out support rows.
+
+```bash
+cd prototype_fallback
+python verify.py results/conf    # recomputes every metric of the 18 held-out cells from the per-row arrays; needs only numpy
+```
+
+What it showed: the cascade passes the report's fidelity gate on 18 of 18 held-out splits (token pruning alone: 12 of 18), re-running 7% of rows, for about one extra stock fit of calibration. Measured query speed-up on one CPU thread with the support cached: none at 11-24 features (1.01x), 1.16x at 30-36, 1.33x at 54-60. `prototype_fallback/README.md` has the method, the limits, how to re-run it, and an independent verification report.
