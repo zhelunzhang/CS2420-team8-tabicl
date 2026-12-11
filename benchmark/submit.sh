@@ -1,9 +1,9 @@
 #!/bin/bash
 # Submit the four benchmark tiers on a whole A100 80GB and a whole H200 (FASRC partition and GPU names).
-# usage: FORK_DIR=/path/to/patched/fork ./submit.sh            (run from this directory)
+# usage: ./submit.sh            (run from this directory)
 # Run "quick" first: it also writes the GPU test log and provenance files of each results directory.
 set -euo pipefail
-: "${FORK_DIR:?set FORK_DIR}"
+FORK_DIR="$(realpath "${FORK_DIR:-$(dirname "$0")/../fork}")"
 mkdir -p slurm-logs
 sub() { # name partition gres results tier time mem
   sbatch --parsable -p "$2" --gres="gpu:$3:1" -t "$6" --mem="$7" --job-name="$1" \

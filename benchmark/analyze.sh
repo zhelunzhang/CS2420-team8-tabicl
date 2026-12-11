@@ -1,10 +1,10 @@
 #!/bin/bash
 # Build the tables, figures and REPORT.md for one results directory.
-# usage: FORK_DIR=/path/to/patched/fork ./analyze.sh results/h200
+# usage: ./analyze.sh results/h200
 # The fork's analyze.py fails when all tiers sit in one directory (duplicate workload labels across tiers),
 # so each group of tiers is analysed through a temporary directory of symlinks.
 set -euo pipefail
-: "${FORK_DIR:?set FORK_DIR}"
+FORK_DIR="$(realpath "${FORK_DIR:-$(dirname "$0")/../fork}")"
 R="$(realpath "${1:?results directory}")"
 source "${VENV:-$FORK_DIR/.venv}/bin/activate"
 export PYTHONPATH="$FORK_DIR/src"

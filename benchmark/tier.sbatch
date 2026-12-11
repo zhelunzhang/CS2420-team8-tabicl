@@ -11,18 +11,17 @@
 #SBATCH --output=slurm-logs/%x-%j.out
 # One or more tiers of the tabicl-fast benchmark on one whole GPU. Resumable: finished jobs are skipped.
 #
-# Required environment (pass with --export=ALL,...):
-#   FORK_DIR   checkout of the tabicl-fast fork with the patch in this directory applied
-#   TIER       tiers to run, in order, e.g. "quick" or "discovery approx"
-# Optional:
+# Environment (pass with --export=ALL,...):
+#   TIER       tiers to run, in order, e.g. "quick" or "discovery approx" (required)
+#   FORK_DIR   the tabicl-fast source tree (default: ../fork)
 #   RESULTS    output directory (default: results/a100_80gb next to this script's submit directory)
 #   VENV       virtualenv with the fork's dependencies (default: $FORK_DIR/.venv)
 #   DATA_DIR   OpenML cache of the benchmark (default: $FORK_DIR/benchmarks/data)
 #   ALLOW_MIG  set to 1 to allow a MIG slice (dry runs only; timings are not comparable)
 set -euo pipefail
 TIER="${TIER:?set TIER}"
-FORK_DIR="${FORK_DIR:?set FORK_DIR}"
 HERE="${SLURM_SUBMIT_DIR:-$PWD}"
+FORK_DIR="$(realpath "${FORK_DIR:-$HERE/../fork}")"; export FORK_DIR
 RESULTS="${RESULTS:-$HERE/results/a100_80gb}"
 DATA_DIR="${DATA_DIR:-$FORK_DIR/benchmarks/data}"
 source "${VENV:-$FORK_DIR/.venv}/bin/activate"
@@ -42,7 +41,7 @@ if [ ! -f "$RESULTS/preflight-cuda.log" ]; then
   pytest tests/test_fast_cuda.py -v -p no:cacheprovider > "$RESULTS/preflight-cuda.log" 2>&1 || true
   tail -3 "$RESULTS/preflight-cuda.log"
   python benchmarks/host_audit.py --device cuda --out "$RESULTS/host_audit.json" > /dev/null
-  git rev-parse HEAD > "$RESULTS/fork-commit.txt"; pip freeze > "$RESULTS/pip-freeze.txt"; nvidia-smi > "$RESULTS/nvidia-smi.txt"
+  pip freeze > "$RESULTS/pip-freeze.txt"; nvidia-smi > "$RESULTS/nvidia-smi.txt"
 fi
 for T in $TIER; do
   python benchmarks/run.py --tier "$T" --out "$RESULTS" --data-dir "$DATA_DIR"
