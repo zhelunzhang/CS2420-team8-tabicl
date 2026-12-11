@@ -1,0 +1,44 @@
+diff --git a/src/tabicl/_model/inference.py b/src/tabicl/_model/inference.py
+index 8137751..e97bbc8 100644
+--- a/src/tabicl/_model/inference.py
++++ b/src/tabicl/_model/inference.py
+@@ -885,12 +885,12 @@ class InferenceManager:
+         else:
+             host_free = self.get_available_cpu_memory() * self.unified_memory_safety_factor * 1024 * 1024
+             allowed = reserved + host_free
+-        previous = get_fraction(self.exe_device)
+-        set_fraction(min(previous, allowed / total), self.exe_device)
++        previous = get_fraction(self._indexed_exe_device())
++        set_fraction(min(previous, allowed / total), self._indexed_exe_device())
+         try:
+             yield
+         finally:
+-            set_fraction(previous, self.exe_device)
++            set_fraction(previous, self._indexed_exe_device())
+ 
+     def _normalize_offload(self, offload: Any) -> OffloadMode:
+         """Normalize various offload specifications to OffloadMode."""
+@@ -1008,6 +1008,14 @@ class InferenceManager:
+         except Exception:
+             return None
+ 
++    def _indexed_exe_device(self):
++        """``exe_device`` with an explicit index: the per-process memory-fraction API of
++        torch.cuda rejects ``torch.device("cuda")`` (no index) with a ValueError."""
++        device = self.exe_device
++        if device.type == "cuda" and device.index is None:
++            return torch.device("cuda", torch.cuda.current_device())
++        return device
++
+     def _is_tensor_on_exe_device(self, tensor: Tensor) -> bool:
+         """Return whether the tensor is already on the configured execution device."""
+         return isinstance(tensor, torch.Tensor) and devices_match(tensor.device, self.exe_device)
+@@ -1079,7 +1087,7 @@ class InferenceManager:
+                 if callable(get_fraction):
+                     try:
+                         total = backend_api.get_device_properties(self.exe_device).total_memory
+-                        allowed = get_fraction(self.exe_device) * total
++                        allowed = get_fraction(self._indexed_exe_device()) * total
+                     except Exception:
+                         return 0.0
+                     free_mem = min(free_mem, max(0, allowed - allocated))

@@ -1,0 +1,668 @@
+{
+ "suite": {
+  "datasets": {
+   "electricity": {
+    "name": "electricity",
+    "source": "openml:151",
+    "role": "discovery",
+    "note": "~45k rows, 8 features, 2 classes"
+   },
+   "adult": {
+    "name": "adult",
+    "source": "openml:1590",
+    "role": "discovery",
+    "note": "~49k rows, 14 features, 2 classes; used in earlier project runs"
+   },
+   "bank-marketing": {
+    "name": "bank-marketing",
+    "source": "openml:1461",
+    "role": "discovery",
+    "note": "~45k rows, 16 features, 2 classes; used earlier"
+   },
+   "higgs": {
+    "name": "higgs",
+    "source": "openml:23512",
+    "role": "discovery",
+    "note": "~98k rows, 28 features, 2 classes"
+   },
+   "MiniBooNE": {
+    "name": "MiniBooNE",
+    "source": "openml:41150",
+    "role": "discovery",
+    "note": "~130k rows, 50 features, 2 classes"
+   },
+   "covertype": {
+    "name": "covertype",
+    "source": "openml:1596",
+    "role": "discovery",
+    "note": "~581k rows, 54 features, 7 classes; used earlier"
+   },
+   "nomao": {
+    "name": "nomao",
+    "source": "openml:1486",
+    "role": "discovery",
+    "note": "~34k rows, 118 features, 2 classes"
+   },
+   "jungle_chess": {
+    "name": "jungle_chess",
+    "source": "openml:41027",
+    "role": "confirmation",
+    "note": "~45k rows, 6 features, 3 classes"
+   },
+   "shuttle": {
+    "name": "shuttle",
+    "source": "openml:40685",
+    "role": "confirmation",
+    "note": "~58k rows, 9 features, 7 classes"
+   },
+   "magic-telescope": {
+    "name": "magic-telescope",
+    "source": "openml:1120",
+    "role": "confirmation",
+    "note": "~19k rows, 10 features, 2 classes"
+   },
+   "numerai28.6": {
+    "name": "numerai28.6",
+    "source": "openml:23517",
+    "role": "confirmation",
+    "note": "~96k rows, 21 features, 2 classes"
+   },
+   "connect-4": {
+    "name": "connect-4",
+    "source": "openml:40668",
+    "role": "confirmation",
+    "note": "~68k rows, 42 features, 3 classes"
+   },
+   "jannis": {
+    "name": "jannis",
+    "source": "openml:41168",
+    "role": "confirmation",
+    "note": "~84k rows, 54 features, 4 classes"
+   },
+   "APSFailure": {
+    "name": "APSFailure",
+    "source": "openml:41138",
+    "role": "confirmation",
+    "note": "~76k rows, 170 features, 2 classes"
+   },
+   "volkert": {
+    "name": "volkert",
+    "source": "openml:41166",
+    "role": "confirmation",
+    "note": "~58k rows, 180 features, 10 classes"
+   },
+   "christine": {
+    "name": "christine",
+    "source": "openml:41142",
+    "role": "wide",
+    "note": "~5.4k rows, ~1.6k features, 2 classes; the table named in the A100 report of 29 Nov 2026"
+   },
+   "hf-covertype": {
+    "name": "hf-covertype",
+    "source": "hf:inria-soda/tabular-benchmark:clf_num/covertype.csv:",
+    "role": "discovery",
+    "note": "tabular-benchmark numerical classification; last column is the target"
+   },
+   "hf-higgs": {
+    "name": "hf-higgs",
+    "source": "hf:inria-soda/tabular-benchmark:clf_num/Higgs.csv:",
+    "role": "discovery",
+    "note": ""
+   },
+   "hf-miniboone": {
+    "name": "hf-miniboone",
+    "source": "hf:inria-soda/tabular-benchmark:clf_num/MiniBooNE.csv:",
+    "role": "discovery",
+    "note": ""
+   },
+   "hf-jannis": {
+    "name": "hf-jannis",
+    "source": "hf:inria-soda/tabular-benchmark:clf_num/jannis.csv:",
+    "role": "confirmation",
+    "note": ""
+   },
+   "synthetic-8": {
+    "name": "synthetic-8",
+    "source": "synthetic:8",
+    "role": "synthetic",
+    "note": "make_classification"
+   },
+   "synthetic-32": {
+    "name": "synthetic-32",
+    "source": "synthetic:32",
+    "role": "synthetic",
+    "note": "make_classification"
+   },
+   "synthetic-64": {
+    "name": "synthetic-64",
+    "source": "synthetic:64",
+    "role": "synthetic",
+    "note": "make_classification"
+   },
+   "synthetic-128": {
+    "name": "synthetic-128",
+    "source": "synthetic:128",
+    "role": "synthetic",
+    "note": "make_classification"
+   },
+   "synthetic-256": {
+    "name": "synthetic-256",
+    "source": "synthetic:256",
+    "role": "synthetic",
+    "note": "make_classification"
+   },
+   "synthetic-512": {
+    "name": "synthetic-512",
+    "source": "synthetic:512",
+    "role": "synthetic",
+    "note": "make_classification"
+   }
+  },
+  "tiers": {
+   "smoke": {
+    "description": "Harness check on any device, including CPU with random weights. Not a result.",
+    "tiles": [
+     64,
+     "auto"
+    ],
+    "sessions": 1,
+    "rounds": 2,
+    "warmups": 1,
+    "approx": false,
+    "workloads": [
+     "synthetic-8-s96-q160-e1-fp32",
+     "synthetic-8-s96-q160-e2-fp32"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "quick": {
+    "description": "First look: three discovery datasets, one shape, single view, FP32. Estimated at roughly 15 minutes on a T4 (not yet measured).",
+    "tiles": [
+     64,
+     128,
+     256,
+     1024,
+     4096,
+     "auto"
+    ],
+    "sessions": 1,
+    "rounds": 5,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "electricity-s2048-q8192-e1-fp32",
+     "adult-s2048-q8192-e1-fp32",
+     "MiniBooNE-s2048-q8192-e1-fp32"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_256",
+     "fork_tiled_fixed_256",
+     "fork_overlap_256",
+     "fork_graph_serial_256",
+     "fork_graph_overlap_256",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_fixed_4096",
+     "fork_overlap_4096",
+     "fork_graph_serial_4096",
+     "fork_graph_overlap_4096",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "discovery": {
+    "description": "All discovery datasets, two shapes, single view, FP32 and default precision. The fork configuration for confirmation is chosen from this tier only.",
+    "tiles": [
+     64,
+     128,
+     256,
+     1024,
+     4096,
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 7,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "electricity-s2048-q2048-e1-fp32",
+     "electricity-s2048-q2048-e1-auto",
+     "electricity-s2048-q8192-e1-fp32",
+     "electricity-s2048-q8192-e1-auto",
+     "adult-s2048-q2048-e1-fp32",
+     "adult-s2048-q2048-e1-auto",
+     "adult-s2048-q8192-e1-fp32",
+     "adult-s2048-q8192-e1-auto",
+     "bank-marketing-s2048-q2048-e1-fp32",
+     "bank-marketing-s2048-q2048-e1-auto",
+     "bank-marketing-s2048-q8192-e1-fp32",
+     "bank-marketing-s2048-q8192-e1-auto",
+     "higgs-s2048-q2048-e1-fp32",
+     "higgs-s2048-q2048-e1-auto",
+     "higgs-s2048-q8192-e1-fp32",
+     "higgs-s2048-q8192-e1-auto",
+     "MiniBooNE-s2048-q2048-e1-fp32",
+     "MiniBooNE-s2048-q2048-e1-auto",
+     "MiniBooNE-s2048-q8192-e1-fp32",
+     "MiniBooNE-s2048-q8192-e1-auto",
+     "covertype-s2048-q2048-e1-fp32",
+     "covertype-s2048-q2048-e1-auto",
+     "covertype-s2048-q8192-e1-fp32",
+     "covertype-s2048-q8192-e1-auto",
+     "nomao-s2048-q2048-e1-fp32",
+     "nomao-s2048-q2048-e1-auto",
+     "nomao-s2048-q8192-e1-fp32",
+     "nomao-s2048-q8192-e1-auto"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_256",
+     "fork_tiled_fixed_256",
+     "fork_overlap_256",
+     "fork_graph_serial_256",
+     "fork_graph_overlap_256",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_fixed_4096",
+     "fork_overlap_4096",
+     "fork_graph_serial_4096",
+     "fork_graph_overlap_4096",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "confirmation": {
+    "description": "Held-out datasets with the same shapes and settings as discovery. Report the primary arm and the arm chosen on discovery; nothing is tuned here.",
+    "tiles": [
+     64,
+     128,
+     256,
+     1024,
+     4096,
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 7,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "jungle_chess-s2048-q2048-e1-fp32",
+     "jungle_chess-s2048-q2048-e1-auto",
+     "jungle_chess-s2048-q8192-e1-fp32",
+     "jungle_chess-s2048-q8192-e1-auto",
+     "shuttle-s2048-q2048-e1-fp32",
+     "shuttle-s2048-q2048-e1-auto",
+     "shuttle-s2048-q8192-e1-fp32",
+     "shuttle-s2048-q8192-e1-auto",
+     "magic-telescope-s2048-q2048-e1-fp32",
+     "magic-telescope-s2048-q2048-e1-auto",
+     "magic-telescope-s2048-q8192-e1-fp32",
+     "magic-telescope-s2048-q8192-e1-auto",
+     "numerai28.6-s2048-q2048-e1-fp32",
+     "numerai28.6-s2048-q2048-e1-auto",
+     "numerai28.6-s2048-q8192-e1-fp32",
+     "numerai28.6-s2048-q8192-e1-auto",
+     "connect-4-s2048-q2048-e1-fp32",
+     "connect-4-s2048-q2048-e1-auto",
+     "connect-4-s2048-q8192-e1-fp32",
+     "connect-4-s2048-q8192-e1-auto",
+     "jannis-s2048-q2048-e1-fp32",
+     "jannis-s2048-q2048-e1-auto",
+     "jannis-s2048-q8192-e1-fp32",
+     "jannis-s2048-q8192-e1-auto",
+     "APSFailure-s2048-q2048-e1-fp32",
+     "APSFailure-s2048-q2048-e1-auto",
+     "APSFailure-s2048-q8192-e1-fp32",
+     "APSFailure-s2048-q8192-e1-auto",
+     "volkert-s2048-q2048-e1-fp32",
+     "volkert-s2048-q2048-e1-auto",
+     "volkert-s2048-q8192-e1-fp32",
+     "volkert-s2048-q8192-e1-auto"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_256",
+     "fork_tiled_fixed_256",
+     "fork_overlap_256",
+     "fork_graph_serial_256",
+     "fork_graph_overlap_256",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_fixed_4096",
+     "fork_overlap_4096",
+     "fork_graph_serial_4096",
+     "fork_graph_overlap_4096",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "ensemble": {
+    "description": "The default 8-view ensemble on every discovery and confirmation dataset at the query-heavy shape. Checks that single-view results carry over to the estimator's default configuration; evaluated with the arm already chosen on discovery.",
+    "tiles": [
+     64,
+     128,
+     256,
+     1024,
+     4096,
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 5,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "electricity-s2048-q8192-e8-fp32",
+     "electricity-s2048-q8192-e8-auto",
+     "adult-s2048-q8192-e8-fp32",
+     "adult-s2048-q8192-e8-auto",
+     "bank-marketing-s2048-q8192-e8-fp32",
+     "bank-marketing-s2048-q8192-e8-auto",
+     "higgs-s2048-q8192-e8-fp32",
+     "higgs-s2048-q8192-e8-auto",
+     "MiniBooNE-s2048-q8192-e8-fp32",
+     "MiniBooNE-s2048-q8192-e8-auto",
+     "covertype-s2048-q8192-e8-fp32",
+     "covertype-s2048-q8192-e8-auto",
+     "nomao-s2048-q8192-e8-fp32",
+     "nomao-s2048-q8192-e8-auto",
+     "jungle_chess-s2048-q8192-e8-fp32",
+     "jungle_chess-s2048-q8192-e8-auto",
+     "shuttle-s2048-q8192-e8-fp32",
+     "shuttle-s2048-q8192-e8-auto",
+     "magic-telescope-s2048-q8192-e8-fp32",
+     "magic-telescope-s2048-q8192-e8-auto",
+     "numerai28.6-s2048-q8192-e8-fp32",
+     "numerai28.6-s2048-q8192-e8-auto",
+     "connect-4-s2048-q8192-e8-fp32",
+     "connect-4-s2048-q8192-e8-auto",
+     "jannis-s2048-q8192-e8-fp32",
+     "jannis-s2048-q8192-e8-auto",
+     "APSFailure-s2048-q8192-e8-fp32",
+     "APSFailure-s2048-q8192-e8-auto",
+     "volkert-s2048-q8192-e8-fp32",
+     "volkert-s2048-q8192-e8-auto"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_256",
+     "fork_tiled_fixed_256",
+     "fork_overlap_256",
+     "fork_graph_serial_256",
+     "fork_graph_overlap_256",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_fixed_4096",
+     "fork_overlap_4096",
+     "fork_graph_serial_4096",
+     "fork_graph_overlap_4096",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "regime": {
+    "description": "Synthetic regime map: feature width x query count at 2,048 support rows, single view, FP32. Diagnostic only; explains where the gain appears and disappears.",
+    "tiles": [
+     64,
+     128,
+     256,
+     1024,
+     4096,
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 7,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "synthetic-8-s2048-q2048-e1-fp32",
+     "synthetic-8-s2048-q8192-e1-fp32",
+     "synthetic-8-s2048-q32768-e1-fp32",
+     "synthetic-32-s2048-q2048-e1-fp32",
+     "synthetic-32-s2048-q8192-e1-fp32",
+     "synthetic-32-s2048-q32768-e1-fp32",
+     "synthetic-128-s2048-q2048-e1-fp32",
+     "synthetic-128-s2048-q8192-e1-fp32",
+     "synthetic-128-s2048-q32768-e1-fp32",
+     "synthetic-256-s2048-q2048-e1-fp32",
+     "synthetic-256-s2048-q8192-e1-fp32",
+     "synthetic-256-s2048-q32768-e1-fp32"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_64",
+     "fork_tiled_fixed_64",
+     "fork_overlap_64",
+     "fork_graph_serial_64",
+     "fork_graph_overlap_64",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_256",
+     "fork_tiled_fixed_256",
+     "fork_overlap_256",
+     "fork_graph_serial_256",
+     "fork_graph_overlap_256",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_fixed_4096",
+     "fork_overlap_4096",
+     "fork_graph_serial_4096",
+     "fork_graph_overlap_4096",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "pressure": {
+    "description": "Memory-pressure regime: large, wide query sets under a 2 GiB and a 4 GiB allocator cap. Tests whether tiling keeps intermediates on the GPU where the full-query path offloads, falls back or fails.",
+    "tiles": [
+     128,
+     1024,
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 5,
+    "warmups": 2,
+    "approx": false,
+    "workloads": [
+     "synthetic-256-s2048-q16384-e1-fp32-cap2",
+     "synthetic-256-s2048-q32768-e1-fp32-cap4",
+     "synthetic-512-s2048-q32768-e1-fp32-cap4"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_128",
+     "fork_tiled_fixed_128",
+     "fork_overlap_128",
+     "fork_graph_serial_128",
+     "fork_graph_overlap_128",
+     "fork_tiled_fixed_1024",
+     "fork_overlap_1024",
+     "fork_graph_serial_1024",
+     "fork_graph_overlap_1024",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto"
+    ]
+   },
+   "approx": {
+    "description": "Approximate extension, reported separately from every exact result: head-selective tied row attention on six wide tables, single view, FP32 and default precision, plus the default 8-view ensemble on christine. Judged by the approximate gate (KL, class agreement, accuracy loss against stock_kv) and timed against stock_kv, with and without the cost of calibration at fit.",
+    "tiles": [
+     "auto"
+    ],
+    "sessions": 2,
+    "rounds": 5,
+    "warmups": 2,
+    "approx": true,
+    "workloads": [
+     "MiniBooNE-s2048-q2048-e1-fp32",
+     "MiniBooNE-s2048-q2048-e1-auto",
+     "nomao-s2048-q2048-e1-fp32",
+     "nomao-s2048-q2048-e1-auto",
+     "jannis-s2048-q2048-e1-fp32",
+     "jannis-s2048-q2048-e1-auto",
+     "APSFailure-s2048-q2048-e1-fp32",
+     "APSFailure-s2048-q2048-e1-auto",
+     "volkert-s2048-q2048-e1-fp32",
+     "volkert-s2048-q2048-e1-auto",
+     "christine-s2048-q2048-e1-fp32",
+     "christine-s2048-q2048-e1-auto",
+     "christine-s2048-q2048-e8-auto"
+    ],
+    "arms": [
+     "stock_nocache",
+     "stock_kv",
+     "fork_allocator",
+     "fork_branchless",
+     "fork_tiled_auto",
+     "fork_tiled_fixed_auto",
+     "fork_overlap_auto",
+     "fork_graph_serial_auto",
+     "fork_graph_overlap_auto",
+     "approx_tied_rho",
+     "approx_tied_rho_query",
+     "approx_tied_sensitivity",
+     "approx_tied_rho_fixed_auto"
+    ]
+   }
+  },
+  "reference_arm": "stock_kv",
+  "primary_arm": "fork_graph_overlap_128",
+  "secondary_arm": "fork_tiled_fixed_auto",
+  "approx_primary_arm": "approx_tied_rho",
+  "approx_gate": {
+   "max_kl": 0.02,
+   "min_class_agreement": 0.98,
+   "max_accuracy_loss": 0.01,
+   "arm_min_pass_fraction": 0.8333333333333334,
+   "arm_max_mean_kl": 0.02,
+   "arm_min_class_agreement": 0.9
+  },
+  "stock_arms": [
+   "stock_nocache",
+   "stock_kv"
+  ],
+  "amendments": [
+   {
+    "number": 1,
+    "date": "2026-11-29",
+    "before_any_run": true,
+    "summary": "Tile sweep extended to 1,024 and 4,096 rows and an automatic tile size; second pre-declared exact arm fork_tiled_fixed_auto; hypothesis H6 (overlap gain shrinks with tile size); new 'approx' tier for head-selective tied row attention with its own gate; managed tiles reuse the first tile's memory plan (preset 'tiled').",
+    "reason": "A collaborator's A100 measurements (eager execution with Python threads, a different implementation) reported on 29 Nov 2026 that larger tiles speed up serial execution far more than two-stream overlap does, and that sensitivity-selected tied row attention passed held-out validation with a row-stage speed-up. No result of this suite existed when this was written."
+   }
+  ]
+ },
+ "suite_sha256": "7c626b74e4304bf5caa11e70d567954cd49fcbaf4a24686f541811a178522ce2",
+ "tier": "discovery",
+ "argv": [
+  "benchmarks/run.py",
+  "--tier",
+  "discovery",
+  "--out",
+  "/n/home11/zhelunzhang/CS2420/team_repo/repo_patched/results_h200",
+  "--data-dir",
+  "/n/home11/zhelunzhang/CS2420/team_repo/repo/benchmarks/data"
+ ]
+}

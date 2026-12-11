@@ -1,0 +1,72 @@
+{
+ "device": "cuda",
+ "gpu": "NVIDIA H200",
+ "torch": "2.11.0+cu128",
+ "note": "random weights; host-side counts and launch-bound timing only, not a performance result",
+ "stock_full_query": {
+  "ops": 873,
+  "cuda_kernels": 481
+ },
+ "modes": {
+  "stock_kv": {
+   "ops_total_8_tiles": 873,
+   "host_reads": 7,
+   "memory_queries": 3,
+   "seconds_200_tiny_tiles": 0.017249430064111948
+  },
+  "managed_tiles_planned_per_tile": {
+   "ops_total_8_tiles": 3502,
+   "ops_per_tile": 375.0,
+   "cuda_kernels_per_tile": 193.0,
+   "host_reads": 56,
+   "memory_queries": 17,
+   "seconds_200_tiny_tiles": 1.5551030710339546,
+   "ms_per_tile_launch_bound": 7.728
+  },
+  "tiled (managed, plan reused)": {
+   "ops_total_8_tiles": 3446,
+   "ops_per_tile": 367.0,
+   "cuda_kernels_per_tile": 193.0,
+   "host_reads": 56,
+   "memory_queries": 3,
+   "seconds_200_tiny_tiles": 0.8887987469788641,
+   "ms_per_tile_launch_bound": 4.38
+  },
+  "tiled_fixed": {
+   "ops_total_8_tiles": 3302,
+   "ops_per_tile": 356.0,
+   "cuda_kernels_per_tile": 183.0,
+   "host_reads": 0,
+   "memory_queries": 1,
+   "seconds_200_tiny_tiles": 0.8404945170041174,
+   "ms_per_tile_launch_bound": 4.137
+  },
+  "overlap": {
+   "ops_total_8_tiles": 3311,
+   "ops_per_tile": 357.0,
+   "cuda_kernels_per_tile": 183.0,
+   "host_reads": 0,
+   "memory_queries": 1,
+   "seconds_200_tiny_tiles": 0.8702832279959694,
+   "ms_per_tile_launch_bound": 4.287
+  },
+  "graph_serial": {
+   "ops_total_8_tiles": 502,
+   "ops_per_tile": 6.0,
+   "cuda_kernels_per_tile": 184.0,
+   "host_reads": 0,
+   "memory_queries": 1,
+   "seconds_200_tiny_tiles": 0.1256565769435838,
+   "ms_per_tile_launch_bound": 0.545
+  },
+  "graph_overlap": {
+   "ops_total_8_tiles": 504,
+   "ops_per_tile": 6.0,
+   "cuda_kernels_per_tile": 184.0,
+   "host_reads": 0,
+   "memory_queries": 1,
+   "seconds_200_tiny_tiles": 0.0831541350344196,
+   "ms_per_tile_launch_bound": 0.331
+  }
+ }
+}

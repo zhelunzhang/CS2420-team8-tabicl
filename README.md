@@ -1,0 +1,66 @@
+# Tiling TabICL for Large Tables: experiments (CS 2420, Team 8)
+
+Job scripts and raw results for the report. Two parts:
+
+| Directory | What it is | Hardware |
+|---|---|---|
+| `baseline/` | Our first, independent implementation of query tiling, used to reproduce the team's early numbers before the fork existed | A100 MIG slice (3g.20gb) |
+| `benchmark/` | The pre-registered `tabicl-fast` benchmark, tiers `quick`, `discovery`, `confirmation`, `approx` | whole A100 80GB and whole H200 |
+
+All numbers in the report come from `benchmark/`. The scripts assume a Slurm cluster; partition and GPU names are those of Harvard FASRC.
+
+## 1. Baseline reproduction (`baseline/`)
+
+`src/tiling.py` implements tiling on top of the released `tabicl` package (2.2.0) without modifying it: serial tiles, a two-thread two-stream pipeline, and shared row-attention maps with stability- and sensitivity-based head selection. `src/bench.py` times these against untiled TabICL on one table.
+
+Setup: a virtualenv with `tabicl==2.2.0`, `torch`, `psutil`; the TabICLv2 checkpoint in the Hugging Face cache; and each real dataset as `data/<name>.npz` with arrays `X` (float32, rows x features) and `y` (int labels). The `.npz` files are not included. Synthetic tables (`--data synth`) need no data.
+
+```bash
+cd baseline
+sbatch -p gpu_test jobs/repro.sbatch a100mig        # tiled vs untiled, 13 runs
+sbatch -p gpu_test jobs/tile_sweep.sbatch a100mig   # tile size x table width
+sbatch -p gpu_test jobs/shared.sbatch a100mig       # shared attention maps
+sbatch -p gpu_test jobs/adaptive.sbatch a100mig wide    # head selection with an error budget (also: narrow)
+python src/summarize.py results/a100mig             # markdown tables from the JSON files
+```
+
+Output: one JSON per run in `results/<tag>*/`, with median latency per scheme and stage, peak GPU and host memory, and the maximum logit difference and prediction agreement against untiled inference. The `results/*_summary.md` files are the tables made from them.
+
+What it showed (128-row tiles, 2,048 support and 8,192 query rows): tiling matches untiled logits to about 1e-4 in FP32 and cuts peak GPU memory (for example 2,972 to 180 MiB at 54 features), but is 28% to 107% slower than untiled on tables with up to 54 features; two streams recover 16% to 28% of that on narrow tables and 1% to 6% on wide ones. This is the observation the fork's benchmark was then designed to test on whole GPUs.
+
+## 2. Benchmark on whole GPUs (`benchmark/`)
+
+The benchmark itself lives in the fork (`benchmarks/` in branch `tabicl-fast` of `xiaochaomian/cs2420-tabular-transformers-research`, commit `224e8c8`). Results here were produced with that commit plus `fix_memory_fraction_device_index.patch`, an 8-line fix without which the GPU test suite fails (the per-process memory-fraction API of `torch.cuda` rejects a device without an index).
+
+```bash
+git clone -b tabicl-fast https://github.com/xiaochaomian/cs2420-tabular-transformers-research.git fork
+cd fork && git checkout 224e8c8 && git apply ../benchmark/fix_memory_fraction_device_index.patch
+python -m venv .venv && source .venv/bin/activate && pip install -e . pytest "pandas<3" matplotlib
+for t in quick discovery confirmation approx; do python benchmarks/run.py --tier $t --check-data --data-dir benchmarks/data; done   # downloads the OpenML tables (needs network)
+
+cd ../benchmark
+FORK_DIR=$PWD/../fork ./submit.sh                      # quick, then confirmation, discovery, approx, on both GPUs
+FORK_DIR=$PWD/../fork ./analyze.sh results/a100_80gb   # after the jobs finish
+FORK_DIR=$PWD/../fork ./analyze.sh results/h200
+```
+
+`tier.sbatch` runs one or more tiers on one whole GPU and refuses MIG slices unless `ALLOW_MIG=1`. Jobs are resumable: a finished result file is skipped. On our cluster a tier took 15 minutes (`quick`) to 2 hours (`confirmation`).
+
+| Tier | Purpose | Workloads |
+|---|---|---|
+| `quick` | end-to-end check of all arms | 3 tables, 8,192 queries, FP32 |
+| `discovery` | choose an arm | 7 tables x 2 query sizes x FP32/AMP |
+| `confirmation` | the reported numbers | 8 other tables x 2 query sizes x FP32/AMP |
+| `approx` | shared attention maps | 6 tables, 50 to 1,636 features |
+
+Output, per GPU in `results/<gpu>/`:
+
+- `<tier>/<workload>/timing-s<session>.json`: per-round latency of every arm, measured in one process on one fitted model, with its probability difference and class agreement against stock.
+- `<tier>/<workload>/memory-<arm>.json`: peak GPU memory of one warm prediction, one process per arm.
+- `<tier>/suite.json`: the workload and arm definitions that were run.
+- `preflight-cuda.log`, `host_audit.json`, `fork-commit.txt`, `pip-freeze.txt`, `nvidia-smi.txt`: GPU test log, host-overhead audit and provenance.
+- `analysis/<quick|discovery_confirmation|approx>/`: `REPORT.md` with the verdicts against the pre-registered targets, CSV tables (`latency_overall.csv`, `latency_by_workload.csv`, `memory.csv`, `parity.csv`, `tile_sweep.csv`, `approx_*.csv`), figures, and the validator output.
+
+Per-job `.log` files are omitted to keep the repository small.
+
+Known issues: one GPU test (`test_stage_outputs_stay_on_cuda`) fails because it calls the pipeline outside the runtime context it needs; the product code path passes when wrapped correctly. `analyze.py` fails when several tiers share one directory, which is why `analyze.sh` analyses them in groups.
