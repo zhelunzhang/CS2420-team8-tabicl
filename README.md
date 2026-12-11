@@ -63,4 +63,6 @@ Output, per GPU in `results/<gpu>/`:
 
 Per-job `.log` files are omitted to keep the repository small.
 
+`results/a100_mig_3g20gb_dryrun/` holds the same four tiers from the dry run on an A100 MIG slice (3g.20gb, `ALLOW_MIG=1`) that we used to test the pipeline before the whole-GPU runs. Its timings are not comparable with the whole-GPU ones and are not used in the report; the `approx` tier is incomplete there because one job ran out of host memory.
+
 Known issues: one GPU test (`test_stage_outputs_stay_on_cuda`) fails because it calls the pipeline outside the runtime context it needs; the product code path passes when wrapped correctly. `analyze.py` fails when several tiers share one directory, which is why `analyze.sh` analyses them in groups.
